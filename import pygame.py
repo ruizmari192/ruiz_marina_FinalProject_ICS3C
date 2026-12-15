@@ -2,28 +2,7 @@ import pygame
 import random
 import math
 
-def draw_grid(window):
-    for row in range(1, rows):
-        y = row * RECT_HEIGHT 
-        pygame.draw.line(window, OUTLINE_COLOR, (0, y), (SCREEN_WIDTH, y), outline_thickness)
-    
-    for col in range(1, columns):
-        x = col * RECT_WIDTH
-        pygame.draw.line(window, OUTLINE_COLOR, (x, 0), (x, SCREEN_HEIGHT), outline_thickness)
-
-    pygame.draw.rect(window, OUTLINE_COLOR, (0, 0, SCREEN_WIDTH, SCREEN_HEIGHT), outline_thickness)
-    
-    pygame.display.flip()
-
-def draw(window):
-     window.fill(BACKGROUND_COLOR)
-
-     draw_grid(window)
-
-     pygame.display.flip()
-
 pygame.init()
-
 
 #frames per second, to set how quickly the game is and regulate the speed
 FPS = 60
@@ -46,9 +25,23 @@ LIGHT_TEXT_COLOR = (249, 246, 242)
 
 FONT = pygame.font.SysFont("comicsans", 60,bold=True)
 Move_vel = 20 #move velocity of 20 pixels per second
-
 SCREEN_WINDOW = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
 pygame.display.set_caption("2048 game")
+
+
+def draw_grid(window):
+    for row in range(1, rows):
+        y = row * RECT_HEIGHT 
+        pygame.draw.line(window, OUTLINE_COLOR, (0, y), (SCREEN_WIDTH, y), outline_thickness)
+    
+    for col in range(1, columns):
+        x = col * RECT_WIDTH
+        pygame.draw.line(window, OUTLINE_COLOR, (x, 0), (x, SCREEN_HEIGHT), outline_thickness)
+
+    pygame.draw.rect(window, OUTLINE_COLOR, (0, 0, SCREEN_WIDTH, SCREEN_HEIGHT), outline_thickness)
+    
+    pygame.display.flip()
+
 
 ###Classes define blueprints for creating objects that involve data and behaviour (variables and movement: functions)
 # -----------------------------------------------------------------------
@@ -56,7 +49,18 @@ pygame.display.set_caption("2048 game")
 # -----------------------------------------------------------------------
 
 class Tile: #to define the tiles and sotre them with it's movement behaviour
-
+    TILE_COLOURS = [
+    (237, 229, 218), #2
+    (238, 225, 201), #4
+    (243, 178, 122), #8
+    (246, 150, 101), #16
+    (247, 124, 95), #32
+    (247, 95, 95), #64
+    (237, 208, 115), #128
+    (237, 204, 99), #256
+    (236, 202, 80), #512
+    (237, 194, 46) #2048
+]
     def __init__(self, value, row, column): #to establish the instances (the data/variables) of the class
         self.value = value #to convert the parameters into attributes (variables that hold data specific to each parameter: value, row, column...)
         self.column = column #to get the position (x position)
@@ -64,18 +68,7 @@ class Tile: #to define the tiles and sotre them with it's movement behaviour
         self.x = column * RECT_WIDTH #to get the exact x position 
         self.y = row * RECT_HEIGHT #to get the exact y position
 
-         #colors in order for 2, 4, 8, 16, 32, 64, 128, 256
-    TILE_COLOURS = [
-    (237, 229, 218),
-    (238, 225, 201),
-    (243, 178, 122),
-    (246, 150, 101),
-    (247, 124, 95),
-    (247, 95, 95),
-    (237, 208, 115),
-    (237, 204, 99),
-    (236, 202, 80),
-]
+
 # -----------------------------------------------------------------------
 # Create an instance of the class
 # -----------------------------------------------------------------------
@@ -95,7 +88,7 @@ circle.row #output = 2
 
         colour_index = int(math.log2(self.value)) -1 #to get the number of times you have to multiply 2 to get the tile's current value (el exponente)
         #i need to substract 1 because to get 2 we need an exponent of 1 and the colours list are indented (they start with zero)
-        
+        colour_index = max(0, min(colour_index, len(self.TILE_COLOURS) - 1))
         #to access thecolour
         colour = self.TILE_COLOURS[colour_index] #to access the correct colour related to the value of the tile
         #define a instance with a new atributor
@@ -103,19 +96,21 @@ circle.row #output = 2
         return colour
 
     def draw(self, window): #to be able to draw it with the correct colour we already have
-        colour = self.get_colour
+        colour = self.get_colour ()
         
         pygame.draw.rect(window, colour, (self.x, self.y, RECT_WIDTH, RECT_HEIGHT)) #to create the shape to draw it
 
         #write the text (the number):
-        text = FONT.render(str(self.value), 1,FONT_COLOUR) #specify a surface
+        text = FONT.render(str(self.value), 1, FONT_COLOUR) #specify a surface
         #put the surface into the screen
         window.blit(
             text, 
-            (self.x + (RECT_WIDTH / 2 - text.get_width() / 2), 
-             self.y + ())
-        )
-        pass
+            (
+                self.x + (RECT_WIDTH / 2 - text.get_width() / 2), 
+                self.y + (RECT_HEIGHT / 2 - text.get_height() / 2),
+            ),    
+        ) #to draw it in the middle
+        
 
     def movement(self, delta): #to conntrol movement and speed
         pass
@@ -146,35 +141,36 @@ circle.row #output = 2
 #you can also change one instance's atributors (rewrite them)
 #e.g: with the instance dog, you can change the name writing it again: dog.name = "Max" #before it was buddy
 
-"""
+def draw(window, tiles):
+    window.fill(BACKGROUND_COLOR)
+
+    for tile in tiles.values():
+        tile.draw(window)
+
+    draw_grid(window) #after so that it goes on top of the tiles
+    pygame.display.flip()
+
 def main(window): 
-    pass
+    clock = pygame.time.Clock()
+    #set up the game
+    running = True
 
-if __name__ == "__main__":
-    main(SCREEN_WINDOW)
-#to execute this function (main function) only if we are in the screen window
-"""
+    tiles = {
+        "00": Tile(4, 0, 0), 
+        "20": Tile(128, 2, 0)
+    } #first digit represents the row, second digit the column
+    
+    while running:
+        clock.tick(FPS)
 
-#set up the game
-running = True
-clock = pygame.time.Clock()
-
-while running:
-    clock.tick(FPS)
-
-    for event in pygame.event.get():
+        for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
 
-    draw(SCREEN_WINDOW) #call the function that draws the window
+        draw(window, tiles) #call the function that draws the window
 
-""" 
-#DRAWING:
-  # Draw the background
-    SCREEN_WINDOW.fill(BACKGROUND_COLOR)
-    pygame.display.flip()
-    #draw the grid
-    pygame.draw.rect()
-"""
 
-pygame.quit()
+    pygame.quit()
+
+if __name__ == "__main__":
+    main(SCREEN_WINDOW)
