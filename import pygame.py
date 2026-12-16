@@ -10,8 +10,8 @@ FPS = 60
 SCREEN_WIDTH = 600
 SCREEN_HEIGHT = 600
 
-rows = 3 #to create the 4 horizontal rows for the game
-columns = 3 #to have 4 vertical rows
+rows = 4 #to create the 4 horizontal rows for the game
+columns = 4 #to have 4 vertical rows
 
 RECT_HEIGHT = SCREEN_HEIGHT // rows #to create the square's height 1/4 of the screen height 
 RECT_WIDTH = SCREEN_WIDTH // columns #to create the square's width 1/4 of the screen width
@@ -150,6 +150,24 @@ def draw(window, tiles):
     draw_grid(window) #after so that it goes on top of the tiles
     pygame.display.flip()
 
+def get_random_pos(tiles): #to get random positions for new tiles without creating one that already exists
+    row = None
+    column = None
+    while True:
+        row = random.randrange(0, rows)
+        column = random.randrange(0, columns)
+
+        if f"{row}{column}" not in tiles:
+            
+
+def generate_tiles(): #to randomly generate tiles, specifically the two beginning tiles (value 2)
+    tiles = {} #empty dictionary 
+    for i in range(2):
+        row, column = get_random_pos(tiles)
+        tiles[f"{row,}{column}"] = Tile(2, row, column) #to set the random positions as a new tile with value 2
+    return tiles
+
+
 def main(window): 
     clock = pygame.time.Clock()
     #set up the game
@@ -157,7 +175,8 @@ def main(window):
 
     tiles = {
         "00": Tile(4, 0, 0), 
-        "20": Tile(128, 2, 0)
+        "20": Tile(128, 2, 0),
+        "02": Tile(64, 0, 2)
     } #first digit represents the row, second digit the column
     
     while running:
